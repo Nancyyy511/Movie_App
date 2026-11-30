@@ -16,7 +16,7 @@ Future<void> main() async {
     );
   }
 
-  runApp(MoviesApp(dependencies: AppDependencies()));
+  runApp(MoviesApp(dependencies: AppDependencies.remote()));
 }
 
 /// Firebase is configured for Android and iOS only (see

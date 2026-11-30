@@ -2,14 +2,18 @@ import 'package:movie/features/movies/data/datasources/movie_data_source.dart';
 import 'package:movie/features/movies/domain/entities/cast.dart';
 import 'package:movie/features/movies/domain/entities/movie.dart';
 
-/// TEMPORARY local implementation of [MovieDataSource] used until the YTS
-/// API is connected. It is a real data source (not a fake repository): the
-/// repository, use cases, cubits and screens are the production code, only
-/// this file will be replaced by `MovieRemoteDataSource`.
+/// Local, offline implementation of [MovieDataSource] with fixed sample
+/// movies.
+///
+/// The app uses `MovieRemoteDataSource` (YTS API), wired by
+/// `AppDependencies.remote()`. This class is the DEFAULT of
+/// `AppDependencies()`, which the widget and cubit tests use: they run the
+/// real repository, use cases, cubits and screens without any network.
+/// Keep it; deleting it would break those tests.
 ///
 /// - Posters/backdrops: real TMDB image URLs (verified to load).
 /// - Cast photos: random placeholder portraits from i.pravatar.cc - they are
-///   NOT the real actors and will be replaced by API data.
+///   NOT the real actors.
 /// - Ratings, runtimes and likes are approximate sample values.
 class MovieSampleDataSource implements MovieDataSource {
   const MovieSampleDataSource();
@@ -498,13 +502,14 @@ class MovieSampleDataSource implements MovieDataSource {
   // Future), so the layers above are already written for the API.
 
   @override
-  Future<List<Movie>> getMovies({required int limit}) async =>
-      movies.take(limit).toList();
+  Future<List<Movie>> getMovies({required int limit, int page = 1}) async =>
+      _page(movies, page: page, size: limit);
 
   @override
-  Future<List<Movie>> searchMovies(String query) async {
+  Future<List<Movie>> searchMovies(String query, {int page = 1}) async {
     final q = query.trim().toLowerCase();
-    return movies.where((m) => m.title.toLowerCase().contains(q)).toList();
+    final matches = movies.where((m) => m.title.toLowerCase().contains(q));
+    return _page(matches, page: page, size: MovieDataSource.pageSize);
   }
 
   @override
@@ -528,6 +533,21 @@ class MovieSampleDataSource implements MovieDataSource {
   }
 
   @override
-  Future<List<Movie>> getMoviesByGenre(String genre) async =>
-      movies.where((m) => m.genres.contains(genre)).toList();
+  Future<List<Movie>> getMoviesByGenre(String genre, {int page = 1}) async =>
+      _page(
+        movies.where((m) => m.genres.contains(genre)),
+        page: page,
+        size: MovieDataSource.pageSize,
+      );
+
+  /// One page of [items], like the API: page 1 = items 0..size-1,
+  /// page 2 = items size..2*size-1, ... A page after the end is empty.
+  static List<Movie> _page(
+    Iterable<Movie> items, {
+    required int page,
+    required int size,
+  }) {
+    if (page < 1) throw ArgumentError.value(page, 'page', 'must be >= 1');
+    return items.skip((page - 1) * size).take(size).toList();
+  }
 }

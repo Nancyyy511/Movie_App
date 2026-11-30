@@ -10,9 +10,11 @@ class SearchMoviesUseCase {
 
   final MovieRepository _repository;
 
-  Future<List<Movie>> call(String query) async {
+  /// Page [page] (1-based) of the results for [query].
+  Future<List<Movie>> call(String query, {int page = 1}) async {
+    assert(page >= 1, 'page starts at 1');
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const [];
-    return _repository.searchMovies(trimmed);
+    return _repository.searchMovies(trimmed, page: page);
   }
 }

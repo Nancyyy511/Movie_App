@@ -21,9 +21,11 @@ import 'package:movie/features/search/presentation/cubit/search_state.dart';
 class _OfflineDataSource implements MovieDataSource {
   Never _fail() => throw Exception('offline');
   @override
-  Future<List<Movie>> getMovies({required int limit}) async => _fail();
+  Future<List<Movie>> getMovies({required int limit, int page = 1}) async =>
+      _fail();
   @override
-  Future<List<Movie>> searchMovies(String query) async => _fail();
+  Future<List<Movie>> searchMovies(String query, {int page = 1}) async =>
+      _fail();
   @override
   Future<Movie> getMovieDetails(int movieId) async => _fail();
   @override
@@ -32,7 +34,8 @@ class _OfflineDataSource implements MovieDataSource {
     required int limit,
   }) async => _fail();
   @override
-  Future<List<Movie>> getMoviesByGenre(String genre) async => _fail();
+  Future<List<Movie>> getMoviesByGenre(String genre, {int page = 1}) async =>
+      _fail();
 }
 
 void main() {
