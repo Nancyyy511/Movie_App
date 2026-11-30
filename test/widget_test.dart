@@ -32,6 +32,20 @@ void main() {
     test('phone', () {
       expect(Validators.phone('12'), isNotNull);
       expect(Validators.phone('01200000000'), isNull);
+      // Register still requires a phone.
+      expect(Validators.phone(''), 'Phone number is required');
+      expect(Validators.phone('   '), 'Phone number is required');
+    });
+
+    test('optional phone (Edit Profile)', () {
+      expect(Validators.optionalPhone(null), isNull);
+      expect(Validators.optionalPhone(''), isNull);
+      expect(Validators.optionalPhone('   '), isNull);
+      expect(Validators.optionalPhone('01200000000'), isNull);
+      expect(Validators.optionalPhone('+201200000000'), isNull);
+      // Anything typed must still be a valid number.
+      expect(Validators.optionalPhone('12'), 'Enter a valid phone number');
+      expect(Validators.optionalPhone('abc12345678'), isNotNull);
     });
   });
 

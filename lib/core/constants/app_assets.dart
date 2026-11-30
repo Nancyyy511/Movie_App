@@ -1,13 +1,20 @@
 /// Every local image path in one place.
 ///
-/// Why? If a designer sends the real Figma export later, you replace the file
-/// (or change one string here) instead of hunting through all screens.
+/// Keep image paths here so fixed design assets can be replaced without
+/// changing the widgets that use them.
 ///
-/// Replacement notes (Figma export was not available):
-/// - avatars: DiceBear "adventurer" illustrations (api.dicebear.com)
-/// - popcorn / lock: OpenMoji emoji (CC BY-SA 4.0, openmoji.org)
-/// - flags: flagcdn.com
-/// - app logo and "Route" branding are drawn in Flutter (see AppLogo widget)
+/// Image sources:
+/// - App logo, Route logo, headline images ("Available Now", "Watch Now"),
+///   empty popcorn and forgot-password illustrations: exported from the
+///   course Figma design.
+/// - Avatars: generated with DiceBear (dicebear.com) using the "Adventurer"
+///   style by Lisa Wischofsky
+///   (https://www.figma.com/community/file/1184595184137881796),
+///   licensed under CC BY 4.0
+///   (https://creativecommons.org/licenses/by/4.0/).
+///   The creator does not endorse this project.
+/// - Flags: flagcdn.com.
+/// - Google "G" logo: Google brand asset, used for Sign in with Google.
 class AppAssets {
   AppAssets._();
 
@@ -16,6 +23,10 @@ class AppAssets {
   static const String emptyPopcorn = '$_images/empty_popcorn.png';
   static const String forgotPassword = '$_images/forgot_password.png';
   static const String googleLogo = '$_images/google_logo.png';
+  static const String routeLogo = '$_images/route_logo.png';
+  static const String availableNow = '$_images/available_now.png';
+  static const String watchNow = '$_images/watch_now.png';
+  static const String logo = 'assets/images/movie_app_logo.png';
 
   static const String flagUs = '$_images/flags/us.png';
   static const String flagEg = '$_images/flags/eg.png';
