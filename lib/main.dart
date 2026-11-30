@@ -16,7 +16,13 @@ Future<void> main() async {
     );
   }
 
-  runApp(MoviesApp(dependencies: AppDependencies.remote()));
+  runApp(
+    MoviesApp(
+      // Firebase Auth + Firestore where Firebase is configured (Android,
+      // iOS); elsewhere sign-in reports "not available" (YTS still works).
+      dependencies: AppDependencies.remote(firebase: _isFirebaseConfigured),
+    ),
+  );
 }
 
 /// Firebase is configured for Android and iOS only (see

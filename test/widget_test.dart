@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:movie/app/di/app_dependencies.dart';
+import 'package:movie/features/auth/domain/entities/auth_user.dart';
 import 'package:movie/core/routing/app_routes.dart';
 import 'package:movie/core/utils/validators.dart';
 import 'package:movie/features/movies/data/datasources/movie_sample_data_source.dart';
 
+import 'helpers/fake_firebase.dart';
 import 'helpers/test_app.dart';
 
 /// End-to-end widget tests of the real app (real cubits, use cases,
@@ -90,7 +91,12 @@ void main() {
   testWidgets('Login validates, toggles password, and navigates', (
     tester,
   ) async {
-    await pumpApp(tester, AppRoutes.login);
+    final session = signedOutSession();
+    session.auth.addAccount(
+      const AuthUser(uid: 'u1', email: 'user@test.com', displayName: 'User'),
+      password: '123456',
+    );
+    await pumpApp(tester, AppRoutes.login, dependencies: session.dependencies);
 
     // Empty form -> errors, stays on Login.
     await tester.tap(find.text('Login'));
@@ -117,7 +123,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    // Valid form -> main layout.
+    // Valid credentials -> main layout (account + profile loaded).
     await tester.enterText(find.byType(TextFormField).at(0), 'user@test.com');
     await tester.enterText(find.byType(TextFormField).at(1), '123456');
     await tester.tap(find.text('Login'));
@@ -195,8 +201,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     // Put one movie in the watch list BEFORE the app starts; LibraryCubit
     // loads it through the repository.
-    final deps = AppDependencies();
-    await deps.toggleWatchList(movies[2]);
+    final deps = SignedInSession().dependencies;
+    await deps.toggleWatchList('uid-john', movies[2], isSaved: false);
     await pumpApp(tester, AppRoutes.mainLayout, dependencies: deps);
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
@@ -226,7 +232,7 @@ void main() {
     expect(profileCubitOf(tester).profile?.avatarIndex, 8);
     expect(find.text('Profile updated'), findsOneWidget);
 
-    // Exit clears the lists and returns to Login.
+    // Exit signs out, clears the lists and returns to Login.
     await tester.tap(find.text('Exit'));
     await tester.pumpAndSettle();
     expect(find.text('Forget Password ?'), findsOneWidget);
@@ -235,7 +241,12 @@ void main() {
   });
 
   testWidgets('Register saves the profile shown on Profile', (tester) async {
-    await pumpApp(tester, AppRoutes.register);
+    final session = signedOutSession();
+    await pumpApp(
+      tester,
+      AppRoutes.register,
+      dependencies: session.dependencies,
+    );
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Nour Ahmed');
     await tester.enterText(fields.at(1), 'nour@test.com');
@@ -250,6 +261,8 @@ void main() {
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Nour Ahmed'), findsOneWidget);
+    // Stored in the (fake) Firestore users collection.
+    expect(session.profiles.docs.values.single.email, 'nour@test.com');
   });
 
   testWidgets('Update Profile opened directly waits for the profile', (
@@ -257,7 +270,11 @@ void main() {
   ) async {
     // Regression: the form used to read the profile before it was loaded
     // and showed empty fields.
-    await pumpApp(tester, AppRoutes.updateProfile);
+    await pumpApp(
+      tester,
+      AppRoutes.updateProfile,
+      dependencies: SignedInSession().dependencies,
+    );
     await tester.pumpAndSettle();
     expect(find.text('John Safwat'), findsOneWidget);
     expect(find.text('01200000000'), findsOneWidget);
