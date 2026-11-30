@@ -107,6 +107,8 @@ class _PosterCollage extends StatelessWidget {
                                 width: posterWidth,
                                 height: posterHeight,
                                 borderRadius: BorderRadius.circular(12),
+                                // Preloaded by Splash: no spinner overlay.
+                                showLoadingIndicator: false,
                               ),
                             ),
                         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:movie/core/routing/app_routes.dart';
 import 'package:movie/features/onboarding/presentation/onboarding_data.dart';
+import 'package:movie/features/onboarding/presentation/onboarding_image_preloader.dart';
 import 'package:movie/features/onboarding/presentation/widgets/onboarding_intro_page.dart';
 import 'package:movie/features/onboarding/presentation/widgets/onboarding_page.dart';
 
@@ -13,7 +14,11 @@ import 'package:movie/features/onboarding/presentation/widgets/onboarding_page.d
 ///   pages 3-5: Next + Back
 ///   page 6: Finish + Back  -> goes to Login
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.preloader});
+
+  /// Splash preloaded the images with it; Onboarding releases them from the
+  /// image cache when it closes (it is not shown again in this run).
+  final OnboardingPreloader? preloader;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -26,6 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    widget.preloader?.release();
     super.dispose();
   }
 

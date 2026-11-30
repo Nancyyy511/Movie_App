@@ -37,7 +37,12 @@ class OnboardingPage extends StatelessWidget {
           left: 0,
           right: 0,
           height: screenHeight * 0.75,
-          child: AppImage(item.imageUrl, alignment: Alignment.topCenter),
+          child: AppImage(
+            item.imageUrl,
+            alignment: Alignment.topCenter,
+            // Preloaded by Splash: no spinner over the design.
+            showLoadingIndicator: false,
+          ),
         ),
         // 2) Gradient that fades the poster into the background color.
         Positioned.fill(
