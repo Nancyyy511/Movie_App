@@ -50,10 +50,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     });
   }
 
-  void _notAvailableYet() => showAppMessage(
-    context,
-    'Streaming will be available after the API integration.',
-  );
+  void _notAvailableYet() =>
+      showAppMessage(context, 'Streaming is not currently supported.');
 
   Future<void> _toggleBookmark(Movie movie) async {
     final added = await context.read<LibraryCubit>().toggleWatchList(movie);
@@ -113,9 +111,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                         ),
                         const SizedBox(height: 16),
                         _StatsRow(movie: movie),
-                        sectionGap,
-                        const _SectionHeader('Screen Shots'),
-                        ScreenshotsSection(screenshots: movie.screenshots),
+                        ..._buildScreenshots(context, state, sectionGap),
                         ..._buildSimilar(context, state, sectionGap),
                         sectionGap,
                         const _SectionHeader('Summary'),
@@ -150,21 +146,54 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     );
   }
 
-  /// "Similar" section for each status: spinner, error + retry, or grid.
-  List<Widget> _buildSimilar(
+  /// "Screen Shots" slot, driven by the DETAILS request: spinner, the
+  /// details error + retry (details only), or the screenshots.
+  List<Widget> _buildScreenshots(
     BuildContext context,
     MovieDetailsState state,
     Widget gap,
   ) {
     switch (state.status) {
       case MovieDetailsStatus.loading:
-        return [gap, const Center(child: CircularProgressIndicator())];
+        return [
+          gap,
+          const _SectionHeader('Screen Shots'),
+          const Center(child: CircularProgressIndicator()),
+        ];
       case MovieDetailsStatus.failure:
         return [
           gap,
           ErrorView(
             message: state.errorMessage ?? 'Could not load movie details.',
-            onRetry: context.read<MovieDetailsCubit>().load,
+            onRetry: context.read<MovieDetailsCubit>().retryDetails,
+          ),
+        ];
+      case MovieDetailsStatus.loaded:
+        return [
+          gap,
+          const _SectionHeader('Screen Shots'),
+          ScreenshotsSection(screenshots: state.movie.screenshots),
+        ];
+    }
+  }
+
+  /// "Similar" section, driven by the SIMILAR request: spinner, error +
+  /// retry (similar only), or grid (hidden when there are none).
+  List<Widget> _buildSimilar(
+    BuildContext context,
+    MovieDetailsState state,
+    Widget gap,
+  ) {
+    switch (state.similarStatus) {
+      case MovieDetailsStatus.loading:
+        return [gap, const Center(child: CircularProgressIndicator())];
+      case MovieDetailsStatus.failure:
+        return [
+          gap,
+          ErrorView(
+            message:
+                state.similarErrorMessage ?? 'Could not load similar movies.',
+            onRetry: context.read<MovieDetailsCubit>().retrySimilar,
           ),
         ];
       case MovieDetailsStatus.loaded:
