@@ -13,12 +13,12 @@ class MovieRepositoryImpl implements MovieRepository {
   final MovieDataSource _dataSource;
 
   @override
-  Future<List<Movie>> getMovies({int limit = 20}) =>
-      _guard(() => _dataSource.getMovies(limit: limit));
+  Future<List<Movie>> getMovies({int limit = 20, int page = 1}) =>
+      _guard(() => _dataSource.getMovies(limit: limit, page: page));
 
   @override
-  Future<List<Movie>> searchMovies(String query) =>
-      _guard(() => _dataSource.searchMovies(query));
+  Future<List<Movie>> searchMovies(String query, {int page = 1}) =>
+      _guard(() => _dataSource.searchMovies(query, page: page));
 
   @override
   Future<Movie> getMovieDetails(int movieId) =>
@@ -29,8 +29,8 @@ class MovieRepositoryImpl implements MovieRepository {
       _guard(() => _dataSource.getSimilarMovies(movieId, limit: limit));
 
   @override
-  Future<List<Movie>> getMoviesByGenre(String genre) =>
-      _guard(() => _dataSource.getMoviesByGenre(genre));
+  Future<List<Movie>> getMoviesByGenre(String genre, {int page = 1}) =>
+      _guard(() => _dataSource.getMoviesByGenre(genre, page: page));
 
   /// Runs [call] and converts unexpected errors into a [Failure].
   Future<T> _guard<T>(Future<T> Function() call) async {

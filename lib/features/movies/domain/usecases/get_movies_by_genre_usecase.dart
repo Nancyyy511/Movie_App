@@ -7,5 +7,9 @@ class GetMoviesByGenreUseCase {
 
   final MovieRepository _repository;
 
-  Future<List<Movie>> call(String genre) => _repository.getMoviesByGenre(genre);
+  /// Page [page] (1-based) of the movies in [genre].
+  Future<List<Movie>> call(String genre, {int page = 1}) {
+    assert(page >= 1, 'page starts at 1');
+    return _repository.getMoviesByGenre(genre, page: page);
+  }
 }

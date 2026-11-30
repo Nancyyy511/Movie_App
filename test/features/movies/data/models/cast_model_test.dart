@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 import 'package:movie/features/movies/data/models/cast_model.dart';
 import 'package:movie/features/movies/domain/entities/cast.dart';
@@ -64,42 +63,48 @@ void main() {
       expect(model.characterName, '');
     });
 
-    group('name is required', () {
-      test('missing "name" key -> MissingRequiredKeysException', () {
+    // `name` is lenient (`@JsonKey(defaultValue: '')`): one actor without
+    // a name must not fail the whole movie_details response.
+    group('name is lenient (missing / null -> "")', () {
+      test('missing "name" key -> ""', () {
         final json = realCastJson()..remove('name');
 
-        expect(
-          () => CastModel.fromJson(json),
-          throwsA(isA<MissingRequiredKeysException>()),
-        );
+        final model = CastModel.fromJson(json);
+
+        expect(model.name, '');
+        expect(model.characterName, 'Jasper', reason: 'other fields kept');
       });
 
-      test('completely empty object -> MissingRequiredKeysException', () {
-        expect(
-          () => CastModel.fromJson({}),
-          throwsA(isA<MissingRequiredKeysException>()),
-        );
+      test('completely empty object -> every field has its default', () {
+        final model = CastModel.fromJson({});
+
+        expect(model.name, '');
+        expect(model.characterName, '');
+        expect(model.imageUrl, isNull);
       });
 
-      test('"name": null -> DisallowedNullValueException', () {
-        expect(
-          () => CastModel.fromJson({...realCastJson(), 'name': null}),
-          throwsA(isA<DisallowedNullValueException>()),
-        );
+      test('"name": null -> ""', () {
+        final model = CastModel.fromJson({...realCastJson(), 'name': null});
+
+        expect(model.name, '');
       });
 
-      test('both errors are BadKeyException (one type to catch later)', () {
-        expect(() => CastModel.fromJson({}), throwsA(isA<BadKeyException>()));
-        expect(
-          () => CastModel.fromJson({'name': null}),
-          throwsA(isA<BadKeyException>()),
-        );
+      test('missing or null name never throws (no BadKeyException)', () {
+        expect(() => CastModel.fromJson({}), returnsNormally);
+        expect(() => CastModel.fromJson({'name': null}), returnsNormally);
       });
 
-      test('empty string "" is still accepted (key present, not null)', () {
-        // `required`/`disallowNullValue` check presence and null only.
+      test('empty string "" is kept as ""', () {
         final model = CastModel.fromJson({...realCastJson(), 'name': ''});
         expect(model.name, '');
+      });
+
+      test('a nameless actor still maps to a Cast entity', () {
+        final cast = CastModel.fromJson({'character_name': 'Guard'}).toEntity();
+
+        expect(cast.name, '');
+        expect(cast.character, 'Guard');
+        expect(cast.imageUrl, '');
       });
     });
 

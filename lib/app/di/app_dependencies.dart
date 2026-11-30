@@ -1,4 +1,9 @@
+import 'package:dio/dio.dart';
+
+import 'package:movie/core/network/dio_factory.dart';
+import 'package:movie/features/movies/data/datasources/movie_api_service.dart';
 import 'package:movie/features/movies/data/datasources/movie_data_source.dart';
+import 'package:movie/features/movies/data/datasources/movie_remote_data_source.dart';
 import 'package:movie/features/movies/data/datasources/movie_sample_data_source.dart';
 import 'package:movie/features/movies/data/repositories/movie_repository_impl.dart';
 import 'package:movie/features/movies/domain/repositories/movie_repository.dart';
@@ -33,6 +38,18 @@ class AppDependencies {
     ProfileLocalDataSource? profileDataSource,
   }) : _movieDataSource = movieDataSource ?? const MovieSampleDataSource(),
        _profileDataSource = profileDataSource ?? InMemoryProfileDataSource();
+
+  /// Production wiring: movies come from the YTS API.
+  ///
+  /// Dio -> MovieApiService -> MovieRemoteDataSource, created ONCE per
+  /// container and shared by every movie feature. [dio] is used as is
+  /// (tests pass one with a fake adapter); when omitted,
+  /// [DioFactory.create] builds the app's configured instance.
+  factory AppDependencies.remote({Dio? dio}) => AppDependencies(
+    movieDataSource: MovieRemoteDataSource(
+      MovieApiService(dio ?? DioFactory.create()),
+    ),
+  );
 
   // ---- Movies -----------------------------------------------------------
   final MovieDataSource _movieDataSource;

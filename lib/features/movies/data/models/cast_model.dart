@@ -37,8 +37,8 @@ class CastModel {
   factory CastModel.fromJson(Map<String, dynamic> json) =>
       _$CastModelFromJson(json);
 
-  /// Required: a missing key or `null` value throws (never becomes `''`).
-  @JsonKey(required: true, disallowNullValue: true)
+  /// Missing or `null` -> `''`.
+  @JsonKey(defaultValue: '')
   final String name;
 
   /// Missing or `null` -> `''`. The API also sends `""` for some actors.
