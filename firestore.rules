@@ -1,0 +1,113 @@
+rules_version = '2';
+
+// Movie App - Cloud Firestore security rules.
+//
+// Each user owns their profile document and its Watch List / Watch History
+// sub-collections, all keyed by their Firebase Auth UID.
+//
+//   users/{uid}                          profile
+//   users/{uid}/watchlist/{movieId}      saved movies    (timestamp savedAt)
+//   users/{uid}/watchHistory/{movieId}   watched movies  (timestamp watchedAt)
+//
+// Publish with:
+//   firebase deploy --only firestore:rules --project movie-app-cbf6f
+// Tests: firestore_tests/rules_suite.mjs (local emulator).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+
+      // The signed-in user owns ONLY the document named after their UID
+      // (and, below, its sub-collections).
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      // ---- Profile ---------------------------------------------------------
+
+      function isValidProfile(data) {
+        return data.keys().hasOnly([
+                 'uid', 'name', 'email', 'phoneNumber', 'avatarIndex',
+                 'createdAt', 'updatedAt'
+               ])
+            && data.keys().hasAll(['uid', 'name', 'email', 'avatarIndex'])
+            && data.uid == userId
+            && data.name is string
+            && data.name.size() > 0 && data.name.size() <= 100
+            && data.email is string
+            && (data.phoneNumber == null
+                || (data.phoneNumber is string
+                    && data.phoneNumber.size() <= 20))
+            && data.avatarIndex is int
+            && data.avatarIndex >= 0 && data.avatarIndex <= 8;
+      }
+
+      allow read: if isOwner();
+
+      allow create: if isOwner()
+                    && isValidProfile(request.resource.data)
+                    && request.resource.data.email
+                         == request.auth.token.get('email', '')
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner()
+                    && isValidProfile(request.resource.data)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.email == resource.data.email
+                    && request.resource.data.createdAt
+                         == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      // ---- Watch List / Watch History entries (NEW) ----------------------
+
+      // A saved/watched movie: exactly these fields, the movie id must be
+      // the document ID (one entry per movie), and the time is the server
+      // time of this write.
+      function isMovieEntry(data, movieId, timeField) {
+        return data.keys().hasOnly([
+                 'movieId', 'title', 'year', 'posterUrl', 'rating', timeField
+               ])
+            && data.keys().hasAll([
+                 'movieId', 'title', 'year', 'posterUrl', 'rating', timeField
+               ])
+            && data.movieId is int && data.movieId > 0
+            && string(data.movieId) == movieId
+            && data.title is string && data.title.size() <= 300
+            && data.year is int && data.year >= 0 && data.year <= 3000
+            && data.posterUrl is string && data.posterUrl.size() <= 2048
+            && (data.rating is int || data.rating is float)
+            && data.rating >= 0 && data.rating <= 10
+            && data[timeField] == request.time;
+      }
+
+      match /watchlist/{movieId} {
+        allow read: if isOwner();
+        allow create, update: if isOwner()
+                              && isMovieEntry(request.resource.data,
+                                              movieId, 'savedAt');
+        // "Remove from Watch List".
+        allow delete: if isOwner();
+      }
+
+      match /watchHistory/{movieId} {
+        allow read: if isOwner();
+        // Re-watching rewrites the entry with a new watchedAt.
+        allow create, update: if isOwner()
+                              && isMovieEntry(request.resource.data,
+                                              movieId, 'watchedAt');
+        // History entries can't be deleted by clients (the app never removes
+        // them, and account deletion is not available in the app).
+        allow delete: if false;
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
