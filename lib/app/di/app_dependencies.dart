@@ -18,6 +18,7 @@ import 'package:movie/features/movies/domain/usecases/get_movies_by_genre_usecas
 import 'package:movie/features/movies/domain/usecases/get_movies_usecase.dart';
 import 'package:movie/features/movies/domain/usecases/get_similar_movies_usecase.dart';
 import 'package:movie/features/movies/domain/usecases/search_movies_usecase.dart';
+import 'package:movie/features/onboarding/presentation/onboarding_image_preloader.dart';
 import 'package:movie/features/profile/data/datasources/library_data_source.dart';
 import 'package:movie/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:movie/features/profile/domain/repositories/profile_repository.dart';
@@ -46,6 +47,7 @@ class AppDependencies {
     LibraryDataSource? libraryDataSource,
     ProfileRemoteDataSource? profileRemoteDataSource,
     AuthRemoteDataSource? authDataSource,
+    this.onboardingPreloader,
   }) : _movieDataSource = movieDataSource ?? const MovieSampleDataSource(),
        _libraryDataSource = libraryDataSource ?? InMemoryLibraryDataSource(),
        _profileRemoteDataSource =
@@ -74,7 +76,13 @@ class AppDependencies {
             ? FirestoreProfileRemoteDataSource()
             : null,
         libraryDataSource: firebase ? FirestoreLibraryDataSource() : null,
+        onboardingPreloader: OnboardingImagePreloader(),
       );
+
+  // ---- Onboarding -------------------------------------------------------
+  /// Downloads the onboarding images while Splash is shown. Null (the
+  /// default, used by tests) = nothing to prepare, no network.
+  final OnboardingPreloader? onboardingPreloader;
 
   // ---- Movies -----------------------------------------------------------
   final MovieDataSource _movieDataSource;

@@ -33,8 +33,10 @@ class AppRouter {
   final AppDependencies _dependencies;
 
   Map<String, WidgetBuilder> get routes => {
-    AppRoutes.splash: (_) => const SplashScreen(),
-    AppRoutes.onboarding: (_) => const OnboardingScreen(),
+    AppRoutes.splash: (_) =>
+        SplashScreen(preloader: _dependencies.onboardingPreloader),
+    AppRoutes.onboarding: (_) =>
+        OnboardingScreen(preloader: _dependencies.onboardingPreloader),
     AppRoutes.login: (_) => BlocProvider(
       create: (_) => LoginCubit(
         login: _dependencies.login,

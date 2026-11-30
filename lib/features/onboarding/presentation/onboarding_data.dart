@@ -49,7 +49,10 @@ class OnboardingData {
     '$_collage/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg',
   ];
 
-  static const String _collage = 'https://image.tmdb.org/t/p/w500';
+  /// Collage tiles are about 120 logical px wide (about 330 physical px on a
+  /// typical phone), so TMDB's 342 px width is enough: half the download
+  /// and decoded memory of the 500 px version, same look.
+  static const String _collage = 'https://image.tmdb.org/t/p/w342';
 
   static const String _poster = 'https://image.tmdb.org/t/p/w780';
 
@@ -86,5 +89,12 @@ class OnboardingData {
       imageUrl: '$_poster/iZf0KyrE25z1sage4SYFLCCrMi9.jpg', // 1917
       title: 'Start Watching Now',
     ),
+  ];
+
+  /// Every image the onboarding pages show (all network images), in the
+  /// order they appear. Splash preloads exactly these, nothing else.
+  static List<String> get imageUrls => [
+    ...collagePosters,
+    for (final page in pages) page.imageUrl,
   ];
 }
