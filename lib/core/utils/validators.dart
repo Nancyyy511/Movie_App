@@ -42,12 +42,20 @@ class Validators {
     return null;
   }
 
+  /// Required phone number (Register).
   static String? phone(String? value) {
     final error = required(value, field: 'Phone number');
     if (error != null) return error;
-    if (!_phone.hasMatch(value!.replaceAll(' ', ''))) {
-      return 'Enter a valid phone number';
-    }
+    return optionalPhone(value);
+  }
+
+  /// Optional phone number (Edit Profile): empty is allowed, so users
+  /// (e.g. Google users) can save without one; anything typed must still
+  /// be a valid number. Not verified by SMS.
+  static String? optionalPhone(String? value) {
+    final phone = (value ?? '').replaceAll(' ', '');
+    if (phone.isEmpty) return null;
+    if (!_phone.hasMatch(phone)) return 'Enter a valid phone number';
     return null;
   }
 }

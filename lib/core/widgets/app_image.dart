@@ -21,6 +21,7 @@ class AppImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.borderRadius = BorderRadius.zero,
     this.fallbackIcon = Icons.movie_outlined,
+    this.showLoadingIndicator = true,
   });
 
   final String path;
@@ -32,6 +33,11 @@ class AppImage extends StatelessWidget {
 
   /// Icon shown when the image cannot be loaded.
   final IconData fallbackIcon;
+
+  /// Whether a network image shows a spinner while downloading. Onboarding
+  /// turns it off (its images are preloaded; a rare late image just shows
+  /// the plain placeholder instead of a spinner on top of the design).
+  final bool showLoadingIndicator;
 
   bool get _isNetwork => path.startsWith('http');
 
@@ -50,11 +56,13 @@ class AppImage extends StatelessWidget {
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child; // finished loading
           return _placeholder(
-            child: const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            child: showLoadingIndicator
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : null,
           );
         },
         errorBuilder: (context, error, stackTrace) => _fallback(),
@@ -73,7 +81,7 @@ class AppImage extends StatelessWidget {
     return ClipRRect(borderRadius: borderRadius, child: image);
   }
 
-  Widget _placeholder({required Widget child}) {
+  Widget _placeholder({required Widget? child}) {
     return Container(
       width: width,
       height: height,
