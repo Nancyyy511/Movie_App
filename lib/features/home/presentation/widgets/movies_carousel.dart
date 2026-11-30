@@ -15,6 +15,7 @@ class MoviesCarousel extends StatefulWidget {
     required this.movies,
     required this.onPageChanged,
     this.initialIndex = 0,
+    this.onNearEnd,
   });
 
   final List<Movie> movies;
@@ -22,6 +23,12 @@ class MoviesCarousel extends StatefulWidget {
 
   /// Start on this page (1 = a card is visible on BOTH sides, like Figma).
   final int initialIndex;
+
+  /// Called when the user reaches one of the last [nearEndDistance] cards,
+  /// to prefetch the next page before the end (optional).
+  final VoidCallback? onNearEnd;
+
+  static const int nearEndDistance = 3;
 
   @override
   State<MoviesCarousel> createState() => _MoviesCarouselState();
@@ -58,7 +65,13 @@ class _MoviesCarouselState extends State<MoviesCarousel> {
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.movies.length,
-            onPageChanged: widget.onPageChanged,
+            onPageChanged: (index) {
+              widget.onPageChanged(index);
+              if (index >=
+                  widget.movies.length - MoviesCarousel.nearEndDistance) {
+                widget.onNearEnd?.call();
+              }
+            },
             itemBuilder: (context, index) {
               return AnimatedBuilder(
                 animation: _controller,

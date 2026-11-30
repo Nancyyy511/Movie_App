@@ -1,37 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:movie/core/constants/app_assets.dart';
 
-/// Big faded headline like "Available Now" / "Watch Now" on Home.
-///
-/// In Figma these are exported images; here we recreate them with text and a
-/// [ShaderMask] that fades the text from white to transparent.
+/// Big faded headline image on Home ("Available Now" / "Watch Now").
 class HeadlineBanner extends StatelessWidget {
-  const HeadlineBanner(this.text, {super.key, this.fontSize = 56});
+  const HeadlineBanner.available({super.key})
+    : asset = AppAssets.availableNow,
+      label = 'Available Now';
+  const HeadlineBanner.watch({super.key})
+    : asset = AppAssets.watchNow,
+      label = 'Watch Now';
 
-  final String text;
-  final double fontSize;
+  final String asset;
+
+  /// The text shown in the image, read aloud by screen readers.
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      shaderCallback: (bounds) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white, Color(0x33FFFFFF)],
-      ).createShader(bounds),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          text,
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w800,
-            fontStyle: FontStyle.italic,
-            letterSpacing: 1,
-            color: Colors.white,
-            height: 1.1,
-          ),
-        ),
+    return Center(
+      child: Image.asset(
+        asset,
+        height: 56,
+        fit: BoxFit.contain,
+        semanticLabel: label,
       ),
     );
   }
