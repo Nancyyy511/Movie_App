@@ -50,7 +50,8 @@ Future<void> pumpMovieDetails(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => deps.createProfileCubit()),
-        BlocProvider(create: (_) => deps.createLibraryCubit()),
+        // A signed-in test user, so Details can save bookmarks/history.
+        BlocProvider(create: (_) => deps.createLibraryCubit()..load(testUid)),
       ],
       child: MaterialApp(
         routes: router.routes,
@@ -68,6 +69,9 @@ Future<void> pumpMovieDetails(
   );
   await tester.pumpAndSettle();
 }
+
+/// UID of the user [pumpMovieDetails] signs in to the library.
+const String testUid = 'test-user';
 
 /// The app-wide cubits, read from the running widget tree.
 LibraryCubit libraryCubitOf(WidgetTester tester) =>

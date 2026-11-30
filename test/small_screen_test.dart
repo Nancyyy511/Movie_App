@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movie/core/routing/app_routes.dart';
 import 'package:movie/features/movies/data/datasources/movie_sample_data_source.dart';
 
+import 'helpers/fake_firebase.dart';
 import 'helpers/test_app.dart';
 
 /// Renders every screen on a small phone (320 x 568, e.g. iPhone SE 1st gen)
@@ -16,7 +17,13 @@ void main() {
   for (final entry in sizes.entries) {
     group(entry.key, () {
       Future<void> pumpRoute(WidgetTester tester, String route) async {
-        await pumpApp(tester, route, size: entry.value);
+        // Signed in, so the profile screens have a profile to show.
+        await pumpApp(
+          tester,
+          route,
+          size: entry.value,
+          dependencies: SignedInSession().dependencies,
+        );
         await tester.pumpAndSettle();
       }
 

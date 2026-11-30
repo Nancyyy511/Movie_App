@@ -9,6 +9,9 @@ import 'package:movie/features/home/presentation/cubit/home_cubit.dart';
 import 'package:movie/features/search/presentation/cubit/search_cubit.dart';
 import 'package:movie/features/movie_details/presentation/cubit/movie_details_cubit.dart';
 import 'package:movie/features/movies/domain/entities/movie.dart';
+import 'package:movie/features/auth/presentation/cubit/forgot_password_cubit.dart';
+import 'package:movie/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:movie/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:movie/features/auth/presentation/screens/forget_password_screen.dart';
 import 'package:movie/features/auth/presentation/screens/login_screen.dart';
 import 'package:movie/features/auth/presentation/screens/register_screen.dart';
@@ -30,9 +33,22 @@ class AppRouter {
   Map<String, WidgetBuilder> get routes => {
     AppRoutes.splash: (_) => const SplashScreen(),
     AppRoutes.onboarding: (_) => const OnboardingScreen(),
-    AppRoutes.login: (_) => const LoginScreen(),
-    AppRoutes.register: (_) => const RegisterScreen(),
-    AppRoutes.forgetPassword: (_) => const ForgetPasswordScreen(),
+    AppRoutes.login: (_) => BlocProvider(
+      create: (_) => LoginCubit(
+        login: _dependencies.login,
+        googleSignIn: _dependencies.googleSignIn,
+      ),
+      child: const LoginScreen(),
+    ),
+    AppRoutes.register: (_) => BlocProvider(
+      create: (_) => RegisterCubit(register: _dependencies.register),
+      child: const RegisterScreen(),
+    ),
+    AppRoutes.forgetPassword: (_) => BlocProvider(
+      create: (_) =>
+          ForgotPasswordCubit(forgotPassword: _dependencies.forgotPassword),
+      child: const ForgetPasswordScreen(),
+    ),
     AppRoutes.mainLayout: _mainLayout,
     AppRoutes.movieDetails: _movieDetails,
     AppRoutes.updateProfile: (_) => const UpdateProfileScreen(),

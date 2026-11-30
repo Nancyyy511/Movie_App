@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:movie/core/constants/app_colors.dart';
 import 'package:movie/core/routing/app_routes.dart';
+import 'package:movie/core/utils/ui_helpers.dart';
 import 'package:movie/core/widgets/empty_state.dart';
+import 'package:movie/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:movie/core/widgets/error_view.dart';
 import 'package:movie/features/movies/domain/entities/movie.dart';
 import 'package:movie/features/movies/presentation/widgets/movie_grid.dart';
@@ -24,11 +26,11 @@ import 'package:movie/features/profile/presentation/widgets/profile_header.dart'
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  /// Signs out of Firebase (and Google). MoviesApp then clears this user's
+  /// profile, watch list and history and returns to Login.
   Future<void> _exit(BuildContext context) async {
-    await context.read<LibraryCubit>().clear();
-    if (!context.mounted) return;
-    // Clear the whole navigation history and go back to Login.
-    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+    final error = await context.read<AuthCubit>().logout();
+    if (error != null && context.mounted) showAppMessage(context, error);
   }
 
   @override
@@ -45,6 +47,8 @@ class ProfileScreen extends StatelessWidget {
                 child: BlocBuilder<ProfileCubit, ProfileState>(
                   builder: (context, profileState) {
                     return switch (profileState) {
+                      // Signed out (only for a moment, during logout).
+                      ProfileInitial() => const SizedBox(height: 240),
                       ProfileLoading() => const SizedBox(
                         height: 240,
                         child: Center(child: CircularProgressIndicator()),
@@ -101,10 +105,16 @@ class _MoviesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    // BlocSelector rebuilds only when THIS tab's list changes.
-    return BlocSelector<LibraryCubit, LibraryState, List<Movie>>(
-      selector: select,
-      builder: (context, movies) {
+    // Rebuilds only when THIS tab's list or the loading flag changes.
+    return BlocBuilder<LibraryCubit, LibraryState>(
+      buildWhen: (previous, current) =>
+          select(previous) != select(current) ||
+          previous.isLoading != current.isLoading,
+      builder: (context, state) {
+        final movies = select(state);
+        if (movies.isEmpty && state.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (movies.isEmpty) return const EmptyState();
         return MovieGrid(
           movies: movies,

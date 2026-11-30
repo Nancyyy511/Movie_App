@@ -132,5 +132,18 @@ void main() {
         await expectLater(deps.getMovies(limit: 3), throwsA(isA<Failure>()));
       },
     );
+
+    test('without Firebase: profile reports "not available", Library stays '
+        'local (no requests)', () async {
+      // remote() without `firebase: true` (web/desktop): no profile storage
+      // is faked; it fails clearly instead.
+      await expectLater(deps.getProfile('u1'), throwsA(isA<Failure>()));
+      final movie = MovieSampleDataSource.movies.first;
+      await deps.toggleWatchList('u1', movie, isSaved: false);
+      final library = await deps.getLibrary('u1');
+
+      expect(library.watchList.map((m) => m.id), [movie.id]);
+      expect(intercepted, isEmpty);
+    });
   });
 }

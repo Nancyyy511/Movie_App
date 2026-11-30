@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:movie/core/constants/app_dimens.dart';
 import 'package:movie/core/routing/app_routes.dart';
 import 'package:movie/core/utils/validators.dart';
-import 'package:movie/features/profile/domain/entities/user_profile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:movie/features/auth/presentation/cubit/register_cubit.dart';
 import 'package:movie/core/utils/ui_helpers.dart';
 import 'package:movie/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:movie/core/widgets/app_button.dart';
@@ -40,120 +40,130 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _createAccount() async {
+  void _createAccount() {
+    // The Form validates every field, including Confirm Password (which is
+    // only a UI check: it is never sent or stored).
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<RegisterCubit>().register(
+      name: _name.text,
+      email: _email.text,
+      password: _password.text,
+      phone: _phone.text,
+      avatarIndex: _avatarIndex,
+    );
+  }
 
-    // UI phase: we only save the profile (in memory) through ProfileCubit
-    // so the Profile screen can show it. No account is created on a server
-    // yet - that will be the auth feature's data/domain layers.
-    final error = await context.read<ProfileCubit>().updateProfile(
-      UserProfile(
-        name: _name.text,
-        email: _email.text,
-        phone: _phone.text,
-        avatarIndex: _avatarIndex,
-      ),
-    );
-    if (!mounted) return;
-    if (error != null) {
-      showAppMessage(context, error);
-      return;
+  void _onRegisterState(BuildContext context, RegisterState state) {
+    switch (state) {
+      case RegisterSuccess(:final profile):
+        context.read<ProfileCubit>().setProfile(profile);
+        // Remove Login/Register from the history so Back doesn't return.
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoutes.mainLayout,
+          (_) => false,
+        );
+      case RegisterFailure(:final message):
+        showAppMessage(context, message);
+      case RegisterInitial() || RegisterLoading():
+        break;
     }
-    // Remove Login/Register from the history so Back doesn't return there.
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.mainLayout,
-      (_) => false,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: AppDimens.fieldGap);
 
-    return Scaffold(
-      appBar: const CustomAppBar(title: 'Register'),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                AvatarCarousel(
-                  initialIndex: _avatarIndex,
-                  onChanged: (i) => setState(() => _avatarIndex = i),
-                ),
-                const SizedBox(height: 8),
-                const Text('Avatar', style: TextStyle(fontSize: 16)),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.screenPadding,
+    return BlocListener<RegisterCubit, RegisterState>(
+      listener: _onRegisterState,
+      child: Scaffold(
+        appBar: const CustomAppBar(title: 'Register'),
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  AvatarCarousel(
+                    initialIndex: _avatarIndex,
+                    onChanged: (i) => setState(() => _avatarIndex = i),
                   ),
-                  child: Column(
-                    children: [
-                      AppTextField(
-                        hint: 'Name',
-                        prefixIcon: Icons.badge,
-                        controller: _name,
-                        validator: Validators.name,
-                      ),
-                      gap,
-                      AppTextField(
-                        hint: 'Email',
-                        prefixIcon: Icons.email,
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: Validators.email,
-                      ),
-                      gap,
-                      AppTextField(
-                        hint: 'Password',
-                        prefixIcon: Icons.lock,
-                        isPassword: true,
-                        controller: _password,
-                        validator: Validators.password,
-                      ),
-                      gap,
-                      AppTextField(
-                        hint: 'Confirm Password',
-                        prefixIcon: Icons.lock,
-                        isPassword: true,
-                        controller: _confirmPassword,
-                        validator: (v) =>
-                            Validators.confirmPassword(v, _password.text),
-                      ),
-                      gap,
-                      AppTextField(
-                        hint: 'Phone Number',
-                        prefixIcon: Icons.phone,
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.done,
-                        validator: Validators.phone,
-                      ),
-                      gap,
-                      AppButton(
-                        text: 'Create Account',
-                        onPressed: _createAccount,
-                      ),
-                      const SizedBox(height: 18),
-                      AuthLinkText(
-                        text: 'Already Have Account ? ',
-                        linkText: 'Login',
-                        onTap: () => Navigator.maybePop(context),
-                      ),
-                      const SizedBox(height: 18),
-                      LanguageSwitch(
-                        isEnglish: _isEnglish,
-                        onChanged: (v) => setState(() => _isEnglish = v),
-                      ),
-                    ],
+                  const SizedBox(height: 8),
+                  const Text('Avatar', style: TextStyle(fontSize: 16)),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.screenPadding,
+                    ),
+                    child: Column(
+                      children: [
+                        AppTextField(
+                          hint: 'Name',
+                          prefixIcon: Icons.badge,
+                          controller: _name,
+                          validator: Validators.name,
+                        ),
+                        gap,
+                        AppTextField(
+                          hint: 'Email',
+                          prefixIcon: Icons.email,
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: Validators.email,
+                        ),
+                        gap,
+                        AppTextField(
+                          hint: 'Password',
+                          prefixIcon: Icons.lock,
+                          isPassword: true,
+                          controller: _password,
+                          validator: Validators.password,
+                        ),
+                        gap,
+                        AppTextField(
+                          hint: 'Confirm Password',
+                          prefixIcon: Icons.lock,
+                          isPassword: true,
+                          controller: _confirmPassword,
+                          validator: (v) =>
+                              Validators.confirmPassword(v, _password.text),
+                        ),
+                        gap,
+                        AppTextField(
+                          hint: 'Phone Number',
+                          prefixIcon: Icons.phone,
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.done,
+                          validator: Validators.phone,
+                        ),
+                        gap,
+                        BlocSelector<RegisterCubit, RegisterState, bool>(
+                          selector: (state) => state is RegisterLoading,
+                          builder: (context, isLoading) => AppButton(
+                            text: 'Create Account',
+                            onPressed: _createAccount,
+                            isLoading: isLoading,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        AuthLinkText(
+                          text: 'Already Have Account ? ',
+                          linkText: 'Login',
+                          onTap: () => Navigator.maybePop(context),
+                        ),
+                        const SizedBox(height: 18),
+                        LanguageSwitch(
+                          isEnglish: _isEnglish,
+                          onChanged: (v) => setState(() => _isEnglish = v),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
