@@ -128,7 +128,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), '123456');
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
-    expect(find.text('Available Now'), findsOneWidget);
+    expect(find.bySemanticsLabel('Available Now'), findsOneWidget); // Home
   });
 
   testWidgets('Bottom nav, Search states, Browse genres, See More', (
@@ -257,7 +257,7 @@ void main() {
     await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Available Now'), findsOneWidget);
+    expect(find.bySemanticsLabel('Available Now'), findsOneWidget); // Home
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Nour Ahmed'), findsOneWidget);

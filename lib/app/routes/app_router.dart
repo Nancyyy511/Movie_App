@@ -8,7 +8,9 @@ import 'package:movie/features/browse/presentation/cubit/browse_cubit.dart';
 import 'package:movie/features/home/presentation/cubit/home_cubit.dart';
 import 'package:movie/features/search/presentation/cubit/search_cubit.dart';
 import 'package:movie/features/movie_details/presentation/cubit/movie_details_cubit.dart';
+import 'package:movie/features/movies/data/datasources/movie_data_source.dart';
 import 'package:movie/features/movies/domain/entities/movie.dart';
+import 'package:movie/features/movies/domain/usecases/get_movies_usecase.dart';
 import 'package:movie/features/auth/presentation/cubit/forgot_password_cubit.dart';
 import 'package:movie/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:movie/features/auth/presentation/cubit/register_cubit.dart';
@@ -61,10 +63,14 @@ class AppRouter {
     final deps = _dependencies;
     return MultiBlocProvider(
       providers: [
+        // Page sizes = what each request ASKS for, so a shorter page ends
+        // its feed (no extra empty-page request).
         BlocProvider(
           create: (_) => HomeCubit(
             getMovies: deps.getMovies,
             getMoviesByGenre: deps.getMoviesByGenre,
+            featuredPageSize: GetMoviesUseCase.defaultLimit,
+            sectionPageSize: MovieDataSource.pageSize,
           )..load(),
         ),
         BlocProvider(
