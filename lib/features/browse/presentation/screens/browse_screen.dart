@@ -6,6 +6,7 @@ import 'package:movie/core/widgets/empty_state.dart';
 import 'package:movie/core/widgets/error_view.dart';
 import 'package:movie/features/browse/presentation/cubit/browse_cubit.dart';
 import 'package:movie/features/browse/presentation/cubit/browse_state.dart';
+import 'package:movie/features/movies/presentation/paging/load_more_scroll_listener.dart';
 import 'package:movie/features/movies/presentation/widgets/genre_chip.dart';
 import 'package:movie/features/movies/presentation/widgets/movie_grid.dart';
 
@@ -53,26 +54,30 @@ class _BrowseScreenState extends State<BrowseScreen> {
               const SizedBox(height: AppDimens.screenPadding),
               SizedBox(
                 height: 48,
-                child: ListView.separated(
+                // NOT a lazy ListView: every chip must be built, so that
+                // _revealChip can scroll to ANY genre, including one that
+                // is off screen (e.g. Sci-Fi from Home "See More").
+                child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDimens.screenPadding,
                   ),
-                  itemCount: state.genres.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppDimens.listGap),
-                  itemBuilder: (context, index) {
-                    final genre = state.genres[index];
-                    return Center(
-                      child: GenreChip(
-                        key: _chipKeys.putIfAbsent(genre, GlobalKey.new),
-                        label: genre,
-                        isSelected: genre == state.selectedGenre,
-                        onTap: () =>
-                            context.read<BrowseCubit>().selectGenre(genre),
-                      ),
-                    );
-                  },
+                  child: Row(
+                    children: [
+                      for (final (index, genre) in state.genres.indexed) ...[
+                        if (index > 0) const SizedBox(width: AppDimens.listGap),
+                        Center(
+                          child: GenreChip(
+                            key: _chipKeys.putIfAbsent(genre, GlobalKey.new),
+                            label: genre,
+                            isSelected: genre == state.selectedGenre,
+                            onTap: () =>
+                                context.read<BrowseCubit>().selectGenre(genre),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
               Expanded(child: _buildGrid(context, state, bottomPadding)),
@@ -100,11 +105,18 @@ class _BrowseScreenState extends State<BrowseScreen> {
         if (state.movies.isEmpty) {
           return const EmptyState(message: 'No movies in this genre yet');
         }
-        // A new key per genre resets the grid scroll to the top.
+        // A new key per genre resets the grid scroll (and its pagination
+        // listener) to the top.
+        final cubit = context.read<BrowseCubit>();
         return MovieGrid(
           key: ValueKey(state.selectedGenre),
           movies: state.movies,
           padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding + 16),
+          pagination: PaginationConfig.fromFeed(
+            state.feed,
+            onLoadMore: cubit.loadMore,
+            onRetry: cubit.retryLoadMore,
+          ),
         );
     }
   }

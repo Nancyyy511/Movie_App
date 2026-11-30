@@ -5,11 +5,13 @@ import 'package:movie/core/constants/app_dimens.dart';
 import 'package:movie/core/widgets/app_text_field.dart';
 import 'package:movie/core/widgets/empty_state.dart';
 import 'package:movie/core/widgets/error_view.dart';
+import 'package:movie/features/movies/presentation/paging/load_more_scroll_listener.dart';
 import 'package:movie/features/movies/presentation/widgets/movie_grid.dart';
 import 'package:movie/features/search/presentation/cubit/search_cubit.dart';
 import 'package:movie/features/search/presentation/cubit/search_state.dart';
 
-/// Search tab. The text field sends every change to [SearchCubit]; the
+/// Search tab. The text field sends every change to [SearchCubit] (which
+/// debounces it) and the keyboard "Search" button searches at once; the
 /// area below shows whatever state the cubit is in.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -48,7 +50,8 @@ class _SearchScreenState extends State<SearchScreen> {
               prefixIcon: Icons.search,
               controller: _controller,
               textInputAction: TextInputAction.search,
-              onChanged: context.read<SearchCubit>().search,
+              onChanged: context.read<SearchCubit>().queryChanged,
+              onSubmitted: context.read<SearchCubit>().submit,
             ),
           ),
           Expanded(
@@ -65,9 +68,14 @@ class _SearchScreenState extends State<SearchScreen> {
                   message: message,
                   onRetry: context.read<SearchCubit>().retry,
                 ),
-                SearchLoaded(:final results) => MovieGrid(
-                  movies: results,
+                SearchLoaded(:final feed) => MovieGrid(
+                  movies: feed.movies,
                   padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPadding + 16),
+                  pagination: PaginationConfig.fromFeed(
+                    feed,
+                    onLoadMore: context.read<SearchCubit>().loadMore,
+                    onRetry: context.read<SearchCubit>().retryLoadMore,
+                  ),
                 ),
               },
             ),

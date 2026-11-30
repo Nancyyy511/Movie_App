@@ -1,6 +1,11 @@
 import 'package:movie/features/movies/domain/entities/movie.dart';
+import 'package:movie/features/movies/presentation/paging/paged_movies.dart';
 
 /// States of [SearchCubit].
+///
+/// Initial / Loading / Empty / Error describe the FIRST page of a query.
+/// Later pages have their own loading / error fields inside
+/// [SearchLoaded.feed], so the results stay on screen while they load.
 sealed class SearchState {
   const SearchState();
 }
@@ -15,9 +20,13 @@ class SearchLoading extends SearchState {
 }
 
 class SearchLoaded extends SearchState {
-  const SearchLoaded(this.results);
+  const SearchLoaded(this.feed);
 
-  final List<Movie> results;
+  /// The loaded pages of the current query and their paging state.
+  final PagedMovies feed;
+
+  /// All results loaded so far.
+  List<Movie> get results => feed.movies;
 }
 
 /// A query was typed but nothing matched.
