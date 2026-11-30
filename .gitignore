@@ -43,3 +43,15 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Environment and private configuration
+.env
+.env.*
+!.env.example
+
+# Firebase Admin credentials
+service-account*.json
+*-adminsdk-*.json
+
+# Firebase local cache
+.firebase/
