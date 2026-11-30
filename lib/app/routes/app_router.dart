@@ -74,11 +74,16 @@ class AppRouter {
           )..load(),
         ),
         BlocProvider(
-          create: (_) => SearchCubit(searchMovies: deps.searchMovies),
+          create: (_) => SearchCubit(
+            searchMovies: deps.searchMovies,
+            pageSize: MovieDataSource.pageSize,
+          ),
         ),
         BlocProvider(
-          create: (_) =>
-              BrowseCubit(getMoviesByGenre: deps.getMoviesByGenre)..load(),
+          create: (_) => BrowseCubit(
+            getMoviesByGenre: deps.getMoviesByGenre,
+            pageSize: MovieDataSource.pageSize,
+          )..load(),
         ),
       ],
       child: const MainLayout(),

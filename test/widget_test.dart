@@ -4,6 +4,7 @@ import 'package:movie/features/auth/domain/entities/auth_user.dart';
 import 'package:movie/core/routing/app_routes.dart';
 import 'package:movie/core/utils/validators.dart';
 import 'package:movie/features/movies/data/datasources/movie_sample_data_source.dart';
+import 'package:movie/features/search/presentation/cubit/search_cubit.dart';
 
 import 'helpers/fake_firebase.dart';
 import 'helpers/test_app.dart';
@@ -143,10 +144,13 @@ void main() {
     await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsNothing);
+    // Typing is debounced: let SearchCubit.defaultDebounce pass first.
     await tester.enterText(find.byType(TextFormField), 'dark');
+    await tester.pump(SearchCubit.defaultDebounce);
     await tester.pumpAndSettle();
     expect(byLabelStart('The Dark Knight'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'zzzz');
+    await tester.pump(SearchCubit.defaultDebounce);
     await tester.pumpAndSettle();
     expect(find.text('No movies match your search'), findsOneWidget);
 
