@@ -7,12 +7,7 @@
 /// - App logo, Route logo, headline images ("Available Now", "Watch Now"),
 ///   empty popcorn and forgot-password illustrations: exported from the
 ///   course Figma design.
-/// - Avatars: generated with DiceBear (dicebear.com) using the "Adventurer"
-///   style by Lisa Wischofsky
-///   (https://www.figma.com/community/file/1184595184137881796),
-///   licensed under CC BY 4.0
-///   (https://creativecommons.org/licenses/by/4.0/).
-///   The creator does not endorse this project.
+/// - Avatars: exported from the course Figma design.
 /// - Flags: flagcdn.com.
 /// - Google "G" logo: Google brand asset, used for Sign in with Google.
 class AppAssets {
