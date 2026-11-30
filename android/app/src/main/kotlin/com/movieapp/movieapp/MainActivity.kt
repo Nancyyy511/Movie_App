@@ -1,4 +1,4 @@
-package com.example.movie
+package com.movieapp.movieapp
 
 import io.flutter.embedding.android.FlutterActivity
 
